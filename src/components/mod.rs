@@ -6,3 +6,6 @@ pub use signal::*;
 
 mod wave;
 pub use wave::*;
+
+mod combinator;
+pub use combinator::*;
