@@ -4,7 +4,11 @@ use std::time::Duration;
 
 use tracing::info;
 
-use crate::{instrument::Instrument, output::AudioStreamBuilder};
+use crate::{
+    instrument::Instrument,
+    output::AudioStreamBuilder,
+    voice::{CosineWave, SineWave, Voice},
+};
 
 mod instrument;
 mod output;
@@ -19,12 +23,19 @@ fn sandbox() -> anyhow::Result<()> {
     info!("Running sandbox!");
     let device = AudioStreamBuilder::default();
 
-    let instrument = Instrument::default();
+    let voice = SineWave::default().combine_with(CosineWave::default());
 
-    let stream = device.run(instrument)?;
-    stream.play()?;
+    let instrument = Instrument::new(voice);
 
-    std::thread::sleep(Duration::from_millis(1000));
+    std::thread::spawn(|| {
+        let Ok(stream) = device.run(instrument) else {
+            return;
+        };
+        _ = stream.play();
+        loop {}
+    });
+
+    std::thread::sleep(Duration::from_millis(3000));
 
     Ok(())
 }
