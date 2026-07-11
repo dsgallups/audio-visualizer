@@ -1,3 +1,5 @@
+use std::ops::Add;
+
 use crate::prelude::*;
 
 pub struct Sum<A, B> {
@@ -13,8 +15,14 @@ impl<A, B> Sum<A, B> {
     }
 }
 
-impl<A: Signal, B: Signal> Signal for Sum<A, B> {
-    fn tick(&mut self, ctx: &AudioContext) -> f32 {
+impl<A, B> Signal for Sum<A, B>
+where
+    A: Signal,
+    B: Signal,
+    A::Unit: Add<B::Unit>,
+{
+    type Unit = <A::Unit as Add<B::Unit>>::Output;
+    fn tick(&mut self, ctx: &AudioContext) -> Self::Unit {
         self.a.tick(ctx) + self.b.tick(ctx)
     }
 }
@@ -32,8 +40,14 @@ impl<A, B> Mul<A, B> {
     }
 }
 
-impl<A: Signal, B: Signal> Signal for Mul<A, B> {
-    fn tick(&mut self, ctx: &AudioContext) -> f32 {
+impl<A, B> Signal for Mul<A, B>
+where
+    A: Signal,
+    B: Signal,
+    A::Unit: std::ops::Mul<B::Unit>,
+{
+    type Unit = <A::Unit as std::ops::Mul<B::Unit>>::Output;
+    fn tick(&mut self, ctx: &AudioContext) -> Self::Unit {
         self.a.tick(ctx) * self.b.tick(ctx)
     }
 }

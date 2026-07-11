@@ -6,16 +6,21 @@ pub struct Oscillator<W, F> {
 }
 
 impl<W, F> Oscillator<W, F> {
-    pub fn new(wave: W, frequency: F, phase: f32) -> Self {
+    pub fn new(wave: W, frequency: F) -> Self {
         Self {
             wave,
-            phasor: Phasor::new(frequency, phase),
+            phasor: Phasor::new(frequency),
         }
     }
 }
 
-impl<W: Wave, F: Signal> Signal for Oscillator<W, F> {
-    fn tick(&mut self, ctx: &AudioContext) -> f32 {
+impl<W, F> Signal for Oscillator<W, F>
+where
+    W: Wave,
+    F: Signal<Unit = Hz>,
+{
+    type Unit = Amplitude;
+    fn tick(&mut self, ctx: &AudioContext) -> Amplitude {
         let phase = self.phasor.tick(ctx);
         self.wave.shape(phase)
     }

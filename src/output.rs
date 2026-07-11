@@ -6,7 +6,10 @@ use cpal::{
 };
 use tracing::{error, info};
 
-use crate::{components::Signal, context::AudioContext};
+use crate::{
+    components::{Amplitude, Signal},
+    context::AudioContext,
+};
 
 pub struct AudioStreamBuilder {
     host: Host,
@@ -21,7 +24,7 @@ impl Default for AudioStreamBuilder {
 }
 
 impl AudioStreamBuilder {
-    pub fn run<S: Signal>(self, instrument: S) -> anyhow::Result<AudioStream> {
+    pub fn run<S: Signal<Unit = Amplitude>>(self, instrument: S) -> anyhow::Result<AudioStream> {
         let device = self.host.default_output_device().context("Valid device")?;
         let instrument = Box::new(instrument);
 
@@ -64,7 +67,7 @@ impl AudioStream {
 fn run<T>(
     device: &Device,
     config: StreamConfig,
-    mut instrument: Box<dyn Signal>,
+    mut instrument: Box<dyn Signal<Unit = Amplitude>>,
 ) -> anyhow::Result<Stream>
 where
     T: SizedSample + FromSample<f32>,
@@ -97,12 +100,12 @@ fn handle_data_callback<T>(
     data: &mut [T],
     config: &StreamConfig,
     context: &AudioContext,
-    instrument: &mut dyn Signal,
+    instrument: &mut dyn Signal<Unit = Amplitude>,
 ) where
     T: SizedSample + FromSample<f32>,
 {
     for frame in data.chunks_mut(config.channels as usize) {
-        let value: T = T::from_sample(instrument.tick(context));
+        let value: T = T::from_sample(instrument.tick(context).0);
 
         for sample in frame.iter_mut() {
             *sample = value;
