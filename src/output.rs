@@ -4,6 +4,7 @@ use cpal::{
     Stream, StreamConfig,
     traits::{DeviceTrait, HostTrait, StreamTrait},
 };
+use tracing::{error, info};
 
 use crate::instrument::Instrument;
 
@@ -20,12 +21,15 @@ impl Default for AudioStreamBuilder {
 }
 
 impl AudioStreamBuilder {
-    pub fn run(self, instrument: Instrument) -> anyhow::Result<()> {
+    pub fn run(self, instrument: Instrument) -> anyhow::Result<AudioStream> {
         let device = self.host.default_output_device().context("Valid device")?;
+
+        info!("Output device: {}", device.id()?);
 
         let config = device
             .default_output_config()
             .context("A valid output config")?;
+        info!("Stream config: {:?}", config);
 
         let stream = match config.sample_format() {
             SampleFormat::I8 => run::<i8>(&device, config.into(), instrument),
@@ -42,8 +46,17 @@ impl AudioStreamBuilder {
             sample_format => panic!("Unsupported sample format '{sample_format}'"),
         }?;
 
-        stream.play()?;
+        info!("playing stream!");
+        Ok(AudioStream { inner: stream })
+    }
+}
 
+pub struct AudioStream {
+    inner: Stream,
+}
+impl AudioStream {
+    pub fn play(&self) -> anyhow::Result<()> {
+        self.inner.play()?;
         Ok(())
     }
 }
@@ -59,15 +72,16 @@ where
     let stream = device.build_output_stream(
         config,
         move |data: &mut [T], _info: &OutputCallbackInfo| {
+            info!("here");
             handle_data_callback(data, &config, &mut instrument);
         },
         |err: cpal::Error| {
             //
             match err.kind() {
                 ErrorKind::DeviceChanged | ErrorKind::Xrun | ErrorKind::RealtimeDenied => {
-                    eprintln!("{err}")
+                    error!("{err}")
                 }
-                _ => eprintln!("Stream error: {err}"),
+                _ => error!("Stream error: {err}"),
             }
         },
         None,
@@ -80,6 +94,7 @@ fn handle_data_callback<T>(data: &mut [T], config: &StreamConfig, instrument: &m
 where
     T: SizedSample + FromSample<f32>,
 {
+    info!("called data callback");
     for frame in data.chunks_mut(config.channels as usize) {
         let value: T = T::from_sample(instrument.next_sample(config));
 

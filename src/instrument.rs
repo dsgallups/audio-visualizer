@@ -1,4 +1,5 @@
 use cpal::StreamConfig;
+use tracing::info;
 
 pub struct Instrument {
     target_frequency: f32,
@@ -35,6 +36,7 @@ impl Default for SineWave {
 
 impl Voice for SineWave {
     fn next_value(&mut self, config: &StreamConfig, frequency: f32) -> f32 {
+        info!("called");
         let sample_rate = config.sample_rate as f32;
         self.sample_clock = (self.sample_clock + 1.0) % sample_rate;
         (self.sample_clock * frequency * 2.0 * std::f32::consts::PI / sample_rate).sin()
