@@ -1,5 +1,6 @@
 mod components;
 mod context;
+mod mix;
 mod voice;
 
 pub mod prelude {
