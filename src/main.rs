@@ -7,7 +7,7 @@ use tracing::info;
 use crate::{
     instrument::Instrument,
     output::AudioStreamBuilder,
-    voice::{CosineWave, SineWave, Voice},
+    voice::{CosineWave, SawWave, SineWave, Voice},
 };
 
 mod instrument;
@@ -23,7 +23,9 @@ fn sandbox() -> anyhow::Result<()> {
     info!("Running sandbox!");
     let device = AudioStreamBuilder::default();
 
-    let voice = SineWave::default().combine_with(CosineWave::default());
+    // let voice = SineWave::default().combine_with(CosineWave::default());
+    let voice = SawWave::default().combine_with(CosineWave::default());
+    // let voice = CosineWave::default().combine_with(SawWave::default());
 
     let instrument = Instrument::new(voice);
 
@@ -35,7 +37,7 @@ fn sandbox() -> anyhow::Result<()> {
         loop {}
     });
 
-    std::thread::sleep(Duration::from_millis(3000));
+    std::thread::sleep(Duration::from_millis(1000));
 
     Ok(())
 }
