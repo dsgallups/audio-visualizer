@@ -1,3 +1,6 @@
+use crate::{instrument::Instrument, output::AudioStreamBuilder};
+
+mod instrument;
 mod output;
 
 fn main() -> anyhow::Result<()> {
@@ -6,7 +9,11 @@ fn main() -> anyhow::Result<()> {
 }
 
 fn sandbox() -> anyhow::Result<()> {
-    let host = cpal::default_host();
+    let device = AudioStreamBuilder::default();
+
+    let instrument = Instrument::default();
+
+    device.run(instrument)?;
 
     Ok(())
 }
