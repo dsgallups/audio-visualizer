@@ -8,7 +8,7 @@ impl Mix {
     pub fn additive_saw(fundamental: f32, partials: usize) -> Self {
         let voices = (1..=partials)
             .map(|k| {
-                let oscillator = Oscillator::new(Sine, Hz(fundamental * k as f32));
+                let oscillator = Oscillator::new(Sine, fundamental * k as f32);
                 // let output = oscillator.tick(&check);
 
                 // let gainer = oscillator.gain(1.0 / k as f32);

@@ -71,6 +71,12 @@ impl std::ops::Mul<f32> for Amplitude {
         Amplitude(self.0 * rhs)
     }
 }
+impl Add for Amplitude {
+    type Output = Amplitude;
+    fn add(self, rhs: Self) -> Self::Output {
+        Amplitude(self.0 + rhs.0)
+    }
+}
 
 // -- Phase
 #[derive(Clone, Copy)]
