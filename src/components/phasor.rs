@@ -7,6 +7,9 @@ pub struct Phasor<F> {
 
 impl<F: Signal> Signal for Phasor<F> {
     fn tick(&mut self, ctx: &AudioContext) -> f32 {
-        todo!()
+        let current = self.phase;
+        let frequency = self.frequency.tick(ctx);
+        self.phase = (self.phase + frequency / ctx.sample_rate).fract();
+        current
     }
 }
