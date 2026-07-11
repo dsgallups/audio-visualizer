@@ -46,7 +46,6 @@ impl AudioStreamBuilder {
             sample_format => panic!("Unsupported sample format '{sample_format}'"),
         }?;
 
-        info!("playing stream!");
         Ok(AudioStream { inner: stream })
     }
 }
@@ -72,7 +71,6 @@ where
     let stream = device.build_output_stream(
         config,
         move |data: &mut [T], _info: &OutputCallbackInfo| {
-            info!("here");
             handle_data_callback(data, &config, &mut instrument);
         },
         |err: cpal::Error| {
@@ -94,7 +92,6 @@ fn handle_data_callback<T>(data: &mut [T], config: &StreamConfig, instrument: &m
 where
     T: SizedSample + FromSample<f32>,
 {
-    info!("called data callback");
     for frame in data.chunks_mut(config.channels as usize) {
         let value: T = T::from_sample(instrument.next_sample(config));
 
