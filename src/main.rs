@@ -1,3 +1,5 @@
+mod voice;
+
 use std::time::Duration;
 
 use tracing::info;
