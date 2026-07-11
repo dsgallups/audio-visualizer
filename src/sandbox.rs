@@ -8,12 +8,6 @@ pub fn run() -> anyhow::Result<()> {
     info!("Running sandbox!");
     let device = AudioStreamBuilder::default();
 
-    // let voice = SineWave::default().combine_with(CosineWave::default());
-    // let voice = SawWave::default().combine_with(CosineWave::default());
-    // let voice = CosineWave::default().combine_with(SawWave::default());
-
-    // let instrument = Instrument::new(voice);
-
     let instrument = Oscillator::new(Sine, 440., 0.);
 
     std::thread::spawn(|| {

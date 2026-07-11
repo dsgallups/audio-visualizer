@@ -1,10 +1,8 @@
 mod components;
 mod context;
 mod mix;
-mod sandbox;
-// mod voice;
-// mod instrument;
 mod output;
+mod sandbox;
 
 pub mod prelude {
     pub use crate::components::*;
